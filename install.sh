@@ -106,6 +106,11 @@ verify_sha256 "${tmpdir}/${archive}" "${tmpdir}/SHA256SUMS" "$archive"
 tar -xzf "${tmpdir}/${archive}" -C "$tmpdir"
 mkdir -p "$INSTALL_DIR"
 install -m 755 "${tmpdir}/git-snaptree" "${INSTALL_DIR}/git-snaptree"
+if [ -f "${tmpdir}/git-snaptree.1" ]; then
+    MAN1_DIR="${INSTALL_PREFIX}/share/man/man1"
+    mkdir -p "$MAN1_DIR"
+    install -m 644 "${tmpdir}/git-snaptree.1" "${MAN1_DIR}/git-snaptree.1"
+fi
 
 printf 'Installed %s/git-snaptree (%s)\n' "$INSTALL_DIR" "$VERSION"
 case ":$PATH:" in

@@ -52,9 +52,9 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: |
           archive="git-snaptree-${TAG}-${OS}-${ARCH}.tar.gz"
-          cp LICENSE README.md bin/
-          tar -C bin -czf "$archive" git-snaptree LICENSE README.md
-          rm -f bin/LICENSE bin/README.md
+          cp LICENSE README.md docs/git-snaptree.1 bin/
+          tar -C bin -czf "$archive" git-snaptree LICENSE README.md git-snaptree.1
+          rm -f bin/LICENSE bin/README.md bin/git-snaptree.1
           if command -v sha256sum >/dev/null 2>&1; then
             sha256sum "$archive" > "${archive}.sha256"
           else
