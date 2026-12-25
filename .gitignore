@@ -1,0 +1,6 @@
+/bin
+/build
+/target
+*.o
+.DS_Store
+/bench-results
