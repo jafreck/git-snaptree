@@ -5,6 +5,9 @@ CPPFLAGS ?=
 LDFLAGS ?=
 PREFIX ?= /usr/local
 INSTALL_DIR ?= $(PREFIX)/bin
+MANDIR ?= $(PREFIX)/share/man
+MAN1_DIR ?= $(MANDIR)/man1
+MANPAGE := docs/git-snaptree.1
 
 BIN_DIR := bin
 BUILD_DIR := build
@@ -59,11 +62,12 @@ smoke-test: $(TARGET)
 test: unit-test smoke-test
 
 install: $(TARGET)
-	mkdir -p "$(DESTDIR)$(INSTALL_DIR)"
+	mkdir -p "$(DESTDIR)$(INSTALL_DIR)" "$(DESTDIR)$(MAN1_DIR)"
 	install -m 755 "$(TARGET)" "$(DESTDIR)$(INSTALL_DIR)/git-snaptree"
+	install -m 644 "$(MANPAGE)" "$(DESTDIR)$(MAN1_DIR)/git-snaptree.1"
 
 uninstall:
-	rm -f "$(DESTDIR)$(INSTALL_DIR)/git-snaptree"
+	rm -f "$(DESTDIR)$(INSTALL_DIR)/git-snaptree" "$(DESTDIR)$(MAN1_DIR)/git-snaptree.1"
 
 clean:
 	rm -rf "$(BUILD_DIR)" "$(BIN_DIR)"

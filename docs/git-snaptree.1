@@ -1,0 +1,135 @@
+.TH GIT-SNAPTREE 1 "December 2026" "git-snaptree" "Git Manual"
+.SH NAME
+git-snaptree \- fast copy-on-write Git worktrees
+.SH SYNOPSIS
+.B git snaptree
+[\fBlist\fR] [\fB\-\-porcelain\fR] [\fB\-v\fR|\fB\-\-verbose\fR]
+.br
+.B git snaptree add
+[\fIoptions\fR] \fIpath\fR [\fIcommit-ish\fR]
+.br
+.B git snaptree remove
+[\fB\-f\fR|\fB\-\-force\fR] [\fB\-\-porcelain\fR] \fIpath\fR
+.br
+.B git snaptree prune
+[\fB\-n\fR|\fB\-\-dry-run\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-porcelain\fR] [\fB\-\-expire\fR \fIdur\fR]
+.br
+.B git snaptree version
+| \fB\-\-version\fR | \fB\-V\fR
+.br
+.B git snaptree help
+| \fB\-\-help\fR | \fB\-h\fR
+.SH DESCRIPTION
+\fBgit-snaptree\fR creates isolated, copy-on-write working trees on top of
+native Git linked worktrees. The first \fBadd\fR for a commit materializes its
+tracked files once into a shared cache under \fI.git/snaptrees/cache/\fR, then
+clones that snapshot (and by default, untracked and ignored files such as build
+artifacts from the main repository) into the new workspace using copy-on-write
+cloning where supported (\fBclonefile\fR(2) on APFS, \fBcp \-\-reflink=auto\fR
+on Linux).
+.PP
+Inside a snaptree, use standard Git commands (\fBgit status\fR, \fBgit diff\fR,
+\fBgit add\fR, \fBgit commit\fR, \fBgit rebase\fR). Commits share the main
+repository's object store and can be merged or cherry-picked directly.
+.SH COMMANDS
+.TP
+\fBlist\fR [\fB\-\-porcelain\fR] [\fB\-v\fR|\fB\-\-verbose\fR]
+List registered snaptrees. Plain \fBgit worktree\fR entries are ignored.
+Default action when \fBgit snaptree\fR is invoked with no subcommand.
+.TP
+\fBadd\fR [\fIoptions\fR] \fIpath\fR [\fIcommit-ish\fR]
+Create a snaptree at \fIpath\fR. Follows the same branch creation and checkout
+rules as \fBgit worktree add\fR.
+.TP
+\fBremove\fR [\fB\-f\fR|\fB\-\-force\fR] [\fB\-\-porcelain\fR] \fIpath\fR
+Remove a snaptree and its worktree metadata. Refuses to remove a snaptree with
+unstaged, staged, or untracked files unless \fB\-f\fR/\fB\-\-force\fR is given.
+.TP
+\fBprune\fR [\fB\-n\fR|\fB\-\-dry-run\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-\-porcelain\fR] [\fB\-\-expire\fR \fIdur\fR]
+Remove orphaned \fI.wt-*\fR temporary directories, orphaned snaptree worktree
+entries, incomplete caches, and unreferenced commit caches.
+.TP
+\fBversion\fR, \fB\-\-version\fR, \fB\-V\fR
+Print the \fBgit-snaptree\fR version string.
+.TP
+\fBhelp\fR, \fB\-\-help\fR, \fB\-h\fR
+Print usage help.
+.SH OPTIONS
+.SS add
+.TP
+\fB\-b\fR \fIbranch\fR
+Create a new branch named \fIbranch\fR starting at \fIcommit-ish\fR (default
+\fBHEAD\fR).
+.TP
+\fB\-B\fR \fIbranch\fR
+Create or reset a branch named \fIbranch\fR to \fIcommit-ish\fR (default
+\fBHEAD\fR).
+.TP
+\fB\-d\fR, \fB\-\-detach\fR
+Detach \fBHEAD\fR at \fIcommit-ish\fR.
+.TP
+\fB\-f\fR, \fB\-\-force\fR
+Check out a branch even if it is already checked out in another worktree.
+.TP
+\fB\-\-[no\-]track\fR
+Set up branch tracking configuration when creating a branch from a remote ref.
+.TP
+\fB\-\-[no\-]guess\-remote\fR
+Match a new branch name against a unique remote-tracking branch.
+.TP
+\fB\-\-clean\fR
+Do not copy untracked or ignored files from the main repository, and skip
+\fBmtime\fR syncing.
+.TP
+\fB\-\-include\-dirty\fR
+Also copy uncommitted tracked modifications (added, modified, deleted) from the
+main repository.
+.TP
+\fB\-\-require\-cow\fR
+Fail instead of falling back to a full copy when copy-on-write cloning is
+unavailable.
+.TP
+\fB\-\-porcelain\fR
+Output tab-separated \fIid\etpath\etcommit\fR.
+.SS list
+.TP
+\fB\-\-porcelain\fR
+Output \fBgit worktree\fR-style stanzas (\fBworktree\fR, \fBHEAD\fR,
+\fBbranch\fR or \fBdetached\fR).
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Also show the creation commit when \fBHEAD\fR has moved.
+.SS remove
+.TP
+\fB\-f\fR, \fB\-\-force\fR
+Remove the snaptree even if it has uncommitted, staged, or untracked files.
+.TP
+\fB\-\-porcelain\fR
+Output tab-separated \fBremoved\fR\et\fIid\fR\et\fIpath\fR.
+.SS prune
+.TP
+\fB\-n\fR, \fB\-\-dry\-run\fR
+Report what would be pruned without deleting anything.
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Print each entry as it is removed.
+.TP
+\fB\-\-expire\fR \fIdur\fR
+Only prune entries older than \fIdur\fR (\fBnow\fR, \fB0\fR, or an integer
+suffixed with \fBs\fR, \fBm\fR, \fBh\fR, \fBd\fR, or \fBw\fR).
+.TP
+\fB\-\-porcelain\fR
+Output tab-separated \fIkind\etaction\etname\etdetail\fR.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+Runtime or operational error.
+.TP
+.B 2
+Usage or argument error.
+.SH SEE ALSO
+.BR git-worktree (1),
+.BR git (1)
