@@ -38,6 +38,46 @@ void test_dash_dash_help(void) {
     TEST_ASSERT_EQUAL(SNAPTREE_COMMAND_HELP, cmd.type);
 }
 
+void test_subcommand_help_flags(void) {
+    char *argv_add_h[] = { "add", "-h" };
+    char *argv_add_help[] = { "add", "--help" };
+    char *argv_list_h[] = { "list", "-h" };
+    char *argv_list_help[] = { "list", "--help" };
+    char *argv_rm_h[] = { "remove", "-h" };
+    char *argv_rm_help[] = { "remove", "--help" };
+    char *argv_prune_h[] = { "prune", "-h" };
+    char *argv_prune_help[] = { "prune", "--help" };
+    char *argv_add_dash_h_path[] = { "add", "--", "-h" };
+    char *argv_rm_dash_h_path[] = { "remove", "--", "-h" };
+
+    TEST_ASSERT_EQUAL_INT(0, snaptree_parse_command(2, argv_add_h, &cmd, &error));
+    TEST_ASSERT_EQUAL(SNAPTREE_COMMAND_HELP, cmd.type);
+    TEST_ASSERT_EQUAL_INT(0, snaptree_parse_command(2, argv_add_help, &cmd, &error));
+    TEST_ASSERT_EQUAL(SNAPTREE_COMMAND_HELP, cmd.type);
+    TEST_ASSERT_EQUAL_INT(0, snaptree_parse_command(2, argv_list_h, &cmd, &error));
+    TEST_ASSERT_EQUAL(SNAPTREE_COMMAND_HELP, cmd.type);
+    TEST_ASSERT_EQUAL_INT(0, snaptree_parse_command(2, argv_list_help, &cmd, &error));
+    TEST_ASSERT_EQUAL(SNAPTREE_COMMAND_HELP, cmd.type);
+    TEST_ASSERT_EQUAL_INT(0, snaptree_parse_command(2, argv_rm_h, &cmd, &error));
+    TEST_ASSERT_EQUAL(SNAPTREE_COMMAND_HELP, cmd.type);
+    TEST_ASSERT_EQUAL_INT(0, snaptree_parse_command(2, argv_rm_help, &cmd, &error));
+    TEST_ASSERT_EQUAL(SNAPTREE_COMMAND_HELP, cmd.type);
+    TEST_ASSERT_EQUAL_INT(0, snaptree_parse_command(2, argv_prune_h, &cmd, &error));
+    TEST_ASSERT_EQUAL(SNAPTREE_COMMAND_HELP, cmd.type);
+    TEST_ASSERT_EQUAL_INT(0, snaptree_parse_command(2, argv_prune_help, &cmd, &error));
+    TEST_ASSERT_EQUAL(SNAPTREE_COMMAND_HELP, cmd.type);
+
+    memset(&cmd, 0, sizeof(cmd));
+    TEST_ASSERT_EQUAL_INT(0, snaptree_parse_command(3, argv_add_dash_h_path, &cmd, &error));
+    TEST_ASSERT_EQUAL(SNAPTREE_COMMAND_ADD, cmd.type);
+    TEST_ASSERT_EQUAL_STRING("-h", cmd.path);
+
+    memset(&cmd, 0, sizeof(cmd));
+    TEST_ASSERT_EQUAL_INT(0, snaptree_parse_command(3, argv_rm_dash_h_path, &cmd, &error));
+    TEST_ASSERT_EQUAL(SNAPTREE_COMMAND_REMOVE, cmd.type);
+    TEST_ASSERT_EQUAL_STRING("-h", cmd.path);
+}
+
 /* --- version -------------------------------------------------------- */
 
 void test_version_subcommand(void) {
@@ -438,6 +478,7 @@ int main(void) {
     RUN_TEST(test_help_subcommand);
     RUN_TEST(test_dash_h);
     RUN_TEST(test_dash_dash_help);
+    RUN_TEST(test_subcommand_help_flags);
 
     RUN_TEST(test_version_subcommand);
     RUN_TEST(test_dash_dash_version);

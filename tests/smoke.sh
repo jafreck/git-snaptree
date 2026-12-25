@@ -59,6 +59,11 @@ assert_not_contains "$help_output" "repair" "help output should not mention remo
 version_output=$("$bin" --version)
 assert_contains "$version_output" "git-snaptree " "version output should include binary name"
 
+for sub in add list remove prune; do
+    sub_help=$("$bin" "$sub" --help)
+    assert_contains "$sub_help" "Usage:" "$sub --help should print usage help"
+done
+
 # --- set up test repo ---
 repo="$tmpdir/repo"
 snaptree="$tmpdir/repo.agent-1"

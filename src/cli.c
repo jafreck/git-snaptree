@@ -203,6 +203,9 @@ static int parse_add(int argc, char **argv, struct snaptree_command *out, const 
             } else if (strcmp(argv[i], "--porcelain") == 0) {
                 out->porcelain = 1;
                 continue;
+            } else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+                out->type = SNAPTREE_COMMAND_HELP;
+                return 0;
             } else if (strcmp(argv[i], "--") == 0) {
                 after_double_dash = 1;
                 continue;
@@ -250,6 +253,9 @@ static int parse_remove(int argc, char **argv, struct snaptree_command *out, con
             } else if (strcmp(argv[i], "--porcelain") == 0) {
                 out->porcelain = 1;
                 continue;
+            } else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+                out->type = SNAPTREE_COMMAND_HELP;
+                return 0;
             } else if (strcmp(argv[i], "--") == 0) {
                 after_double_dash = 1;
                 continue;
@@ -284,6 +290,9 @@ static int parse_prune(int argc, char **argv, struct snaptree_command *out, cons
             out->verbose = 1;
         } else if (strcmp(argv[i], "--porcelain") == 0) {
             out->porcelain = 1;
+        } else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+            out->type = SNAPTREE_COMMAND_HELP;
+            return 0;
         } else if (strcmp(argv[i], "--expire") == 0 || strncmp(argv[i], "--expire=", 9) == 0) {
             const char *spec;
             if (argv[i][8] == '=') {
@@ -317,6 +326,9 @@ static int parse_list(int argc, char **argv, struct snaptree_command *out, const
             out->porcelain = 1;
         } else if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0) {
             out->verbose = 1;
+        } else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+            out->type = SNAPTREE_COMMAND_HELP;
+            return 0;
         } else {
             return set_error(error, "usage: git snaptree list [--porcelain] [-v]");
         }
